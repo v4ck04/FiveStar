@@ -39,6 +39,7 @@ import com.fivestar.app.data.model.PlanType
 import com.fivestar.app.data.model.SubscriptionPlan
 import com.fivestar.app.data.model.User
 import com.fivestar.app.data.model.WorkoutPlan
+import com.fivestar.app.ui.client.WeightCard
 import com.fivestar.app.ui.client.score
 import com.fivestar.app.ui.common.appViewModel
 import com.fivestar.app.ui.components.ActivityHeatmap
@@ -135,6 +136,9 @@ fun ClientDetailScreen(
         }
 
         // Praćenje aktivnosti klijenta
+        SectionTitle("Napredak težine", Modifier.padding(top = 12.dp))
+        WeightCard(c, history, onLogWeight = null)
+
         SectionTitle("Aktivnost klijenta", Modifier.padding(top = 12.dp))
         val week = DateUtils.lastDays(7).map { byDate[DateUtils.key(it)] ?: DailyActivity() }
         GlassCard(Modifier.fillMaxWidth()) {

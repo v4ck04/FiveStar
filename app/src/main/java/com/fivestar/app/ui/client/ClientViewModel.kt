@@ -173,6 +173,12 @@ class ClientViewModel(private val c: AppContainer, private val uid: String) : Vi
         }
     }
 
+    /** Dnevni unos težine: upisuje se u dnevnik (za grafikon) i u profil (trenutna težina). */
+    fun logWeight(kg: Double) = launchSafe {
+        c.activityRepository.logWeight(uid, DateUtils.todayKey(), kg)
+        c.userRepository.update(uid, mapOf("weightKg" to kg))
+    }
+
     fun updateProfile(name: String, weight: Double, height: Double, stepGoal: Int, waterGoal: Int) = launchSafe {
         c.userRepository.update(
             uid,

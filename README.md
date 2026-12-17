@@ -5,9 +5,9 @@ Klijent dobija personalnog trenera, planove treninga i ishrane i prati svoju dne
 
 Autor: **Vladica Rizić**
 
-| Uvodni ekran | Početna | Aktivnost (PREMIUM) | Trener: plan treninga | Paketi | Čet |
-|---|---|---|---|---|---|
-| ![](docs/screenshots/welcome.png) | ![](docs/screenshots/dashboardWidgets.png) | ![](docs/screenshots/premiumActivity.png) | ![](docs/screenshots/trainerMusclePicker.png) | ![](docs/screenshots/subscriptionPlans.png) | ![](docs/screenshots/chat.png) |
+| Uvodni ekran | Početna | Aktivnost (PREMIUM) | Trener: plan treninga | Paketi | Čet | Težina |
+|---|---|---|---|---|---|---|
+| ![](docs/screenshots/welcome.png) | ![](docs/screenshots/dashboardWidgets.png) | ![](docs/screenshots/premiumActivity.png) | ![](docs/screenshots/trainerMusclePicker.png) | ![](docs/screenshots/subscriptionPlans.png) | ![](docs/screenshots/chat.png) | ![](docs/screenshots/weight.png) |
 
 ## Funkcionalnosti
 
@@ -17,6 +17,7 @@ Autor: **Vladica Rizić**
 |---|:-:|:-:|:-:|
 | Registracija / prijava, pop-up sa težinom, visinom i ciljem | ✔ | ✔ | ✔ |
 | Početna: koraci (senzor), voda, dnevni napredak, podsetnici | ✔ | ✔ | ✔ |
+| Grafikon težine (30 dana / 3 meseca / sve, trend nedeljno) | ✔ | ✔ | ✔ |
 | Personalni trener (prvi trener koji prihvati zahtev) | | ✔ | ✔ |
 | Čet sa personalnim trenerom | | ✔ | ✔ |
 | Plan treninga za sledeću nedelju | | ✔ | ✔ |
@@ -29,6 +30,9 @@ Autor: **Vladica Rizić**
 **Trener:** vidi otvorene zahteve → prihvata klijenta (Firestore transakcija garantuje da klijenta dobija samo prvi) →
 pravi nedeljne planove (izbor mišićnih grupa na figuri tela, biblioteka vežbi, link na video vežbe),
 za PREMIUM otprema video i koristi kalkulator (Mifflin-St Jeor) sa automatskim predlogom obroka; prati aktivnost klijenta.
+
+**Grafikon težine:** klijent unosi težinu (dnevno ili po želji). Trend u kg nedeljno računa se linearnom regresijom
+(metoda najmanjih kvadrata) i poredi sa ciljem; trener vidi isti grafikon u detaljima klijenta.
 
 **Čet:** klijent i njegov trener razmenjuju poruke u realnom vremenu. Nepročitane poruke su označene
 (ikonica na početnoj strani klijenta, istaknuta kartica u trenerovoj listi klijenata).
@@ -83,7 +87,7 @@ chats/{clientId}/messages/{id}   senderId, senderName, text, createdAt
 4. **Prvi administrator:** registruj se u aplikaciji, pa u Firestore konzoli u `users/{tvoj uid}` promeni `role` u `ADMIN`.
    Treneri se registruju preko prekidača „Registrujem se kao trener“, a admin ih odobrava.
 
-Testovi: `./gradlew testDebugUnitTest` (kalkulator kalorija, nepročitane poruke),
+Testovi: `./gradlew testDebugUnitTest` (kalkulator kalorija, nepročitane poruke, statistika težine),
 snimci ekrana: `./gradlew recordPaparazziDebug`.
 
 ## Slike

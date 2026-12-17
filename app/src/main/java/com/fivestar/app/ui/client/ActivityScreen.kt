@@ -64,6 +64,11 @@ fun ActivityScreen(user: User, vm: ClientViewModel, onUpgrade: () -> Unit) {
         }
         Spacer(Modifier.height(12.dp))
 
+        // Težina – dostupno svima
+        SectionTitle("Težina")
+        WeightCard(user, history, onLogWeight = vm::logWeight)
+        Spacer(Modifier.height(12.dp))
+
         // PRO: nedeljno praćenje
         if (!user.planEnum.includes(SubscriptionPlan.PRO)) {
             LockedFeatureCard("Nedeljno praćenje aktivnosti", SubscriptionPlan.PRO, onUpgrade)

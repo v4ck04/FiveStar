@@ -25,8 +25,8 @@ class ActivityRepository(private val db: FirebaseFirestore) {
         awaitClose { reg.remove() }
     }
 
-    /** Poslednjih [limit] dana – za nedeljni grafikon i heatmapu. */
-    fun observeHistory(uid: String, limit: Long = 140): Flow<List<DailyActivity>> = callbackFlow {
+    /** Poslednjih [limit] dana – za nedeljni grafikon, heatmapu i grafikon težine. */
+    fun observeHistory(uid: String, limit: Long = 365): Flow<List<DailyActivity>> = callbackFlow {
         val reg = col(uid).orderBy("date", Query.Direction.DESCENDING).limit(limit)
             .addSnapshotListener { snap, err ->
                 if (err != null) {

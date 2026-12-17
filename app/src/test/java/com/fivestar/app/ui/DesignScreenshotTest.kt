@@ -149,4 +149,24 @@ class DesignScreenshotTest {
             ChatContent("c", true, "Marko Petrović", msgs, "Važi, vidimo se!", {}, {}, false, null, {})
         }
     }
+
+    @Test
+    fun weight() = paparazzi.snapshot {
+        val today = java.time.LocalDate.now()
+        val kgs = listOf(86.4, 86.0, 85.9, 85.2, 85.5, 84.8, 84.3, 84.5, 83.9, 83.4, 83.1, 82.6)
+        val history = kgs.mapIndexed { i, kg ->
+            com.fivestar.app.data.model.DailyActivity(date = today.minusDays(((kgs.size - 1 - i) * 7).toLong()).toString(), weightKg = kg)
+        }
+        val user = com.fivestar.app.data.model.User(name = "Vladica", weightKg = 82.6, goal = "LOSE_WEIGHT")
+        // Bez animacije iscrtavanja – snimak prikazuje gotov grafikon
+        androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalInspectionMode provides true) {
+            FiveStarTheme {
+                Column(Modifier.fillMaxSize().background(Night).padding(20.dp)) {
+                    Text("Težina", style = MaterialTheme.typography.headlineLarge)
+                    Spacer(Modifier.height(12.dp))
+                    com.fivestar.app.ui.client.WeightCard(user, history, onLogWeight = {})
+                }
+            }
+        }
+    }
 }
