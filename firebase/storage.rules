@@ -1,0 +1,12 @@
+rules_version = '2';
+// Video snimci treninga: videos/{clientId}/{fajl}.mp4
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /videos/{clientId}/{file} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null
+        && request.resource.size < 200 * 1024 * 1024
+        && request.resource.contentType.matches('video/.*');
+    }
+  }
+}

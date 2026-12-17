@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.FiveStar" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/fs_black</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@color/fs_black</item>
+    </style>
+</resources>

@@ -1,0 +1,71 @@
+rules_version = '2';
+// Pravila bezbednosti za FiveStar.
+// Kopirati u Firebase konzolu: Firestore Database -> Rules -> Publish.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function me() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function isAdmin() { return signedIn() && me().role == 'ADMIN'; }
+    function isTrainer() { return signedIn() && me().role == 'TRAINER' && me().trainerApproved == true; }
+    function isMyClient(clientId) {
+      return isTrainer() &&
+        get(/databases/$(database)/documents/users/$(clientId)).data.trainerId == request.auth.uid;
+    }
+    // Polja koja korisnik NE sme sam sebi da menja
+    function protectedFieldsUnchanged() {
+      return !request.resource.data.diff(resource.data).affectedKeys()
+        .hasAny(['role', 'trainerApproved', 'blocked', 'trainerId', 'trainerName']);
+    }
+
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin() || isTrainer());
+      // Pri registraciji: samo CLIENT ili TRAINER koji još nije odobren
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.role in ['CLIENT', 'TRAINER']
+        && request.resource.data.trainerApproved == false;
+      allow update: if isAdmin()
+        || (request.auth.uid == uid && protectedFieldsUnchanged())
+        // Trener preuzima klijenta (transakcija) – menja samo trainerId/trainerName
+        || (isTrainer() && resource.data.trainerId == null
+            && request.resource.data.trainerId == request.auth.uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['trainerId', 'trainerName']));
+      allow delete: if isAdmin();
+
+      match /activity/{date} {
+        allow read: if request.auth.uid == uid || isMyClient(uid) || isAdmin();
+        allow write: if request.auth.uid == uid;
+      }
+    }
+
+    match /clientRequests/{clientId} {
+      allow read: if signedIn() && (request.auth.uid == clientId || isTrainer() || isAdmin());
+      // Klijent pravi/osvežava svoj zahtev, ali ne sme sam sebi da dodeli trenera
+      allow create: if signedIn() && request.auth.uid == clientId
+        && request.resource.data.clientId == clientId
+        && request.resource.data.status == 'OPEN';
+      allow update: if (signedIn() && request.auth.uid == clientId
+            && request.resource.data.trainerId == resource.data.trainerId)
+        // Trener prihvata OTVOREN zahtev i upisuje sebe (deo transakcije)
+        || (isTrainer() && resource.data.status == 'OPEN'
+            && request.resource.data.status == 'ACCEPTED'
+            && request.resource.data.trainerId == request.auth.uid)
+        || isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    match /workoutPlans/{id} {
+      allow read: if signedIn() && (resource.data.clientId == request.auth.uid
+        || isMyClient(resource.data.clientId) || isAdmin());
+      allow write: if isMyClient(request.resource.data.clientId) && request.resource.data.trainerId == request.auth.uid
+        || isAdmin();
+    }
+
+    match /mealPlans/{id} {
+      allow read: if signedIn() && (resource.data.clientId == request.auth.uid
+        || isMyClient(resource.data.clientId) || isAdmin());
+      allow write: if isMyClient(request.resource.data.clientId) && request.resource.data.trainerId == request.auth.uid
+        || isAdmin();
+    }
+  }
+}

@@ -1,0 +1,12 @@
+*.iml
+.gradle/
+/local.properties
+.idea/
+.DS_Store
+build/
+/captures
+.externalNativeBuild
+.cxx
+.kotlin/
+# Svako koristi svoj Firebase projekat – fajl se preuzima iz Firebase konzole
+app/google-services.json

@@ -1,0 +1,20 @@
+FiveStar app, fittnes aplikacija pisana u jeziku Kotlin u programu AndroidStudio.
+Baza podataka Firebase.
+dizajn jetpack compose.
+U bazi trebamo da imamo korisnika, admina,personalni treneri (koji imaju pristup korisniciama),plan treninga,
+plan ishrane...
+Korisnik moze da pregleda aplikaciju samo ako se registruje odnosno prijavi, Kada se prijavi izlazi mu pop up poruka o unosu tezine i visine i 
+sta mu je cilj koriscenja aplikacije ponuditi (mrsavljenje, dodavanje misica, dodavanje kilograma, zdrav zivot, drugo i opcija upisivanja).
+Uz mogucnost pretplate Te informacije se salju personalnim trenerima naa palikaciji i prvi trener koji vidi da moze da radi sa klijentom,prihvata klijenta i salje planove kroz aplikaciju.
+aplikacija ce da sadrzi home page na kome se prate dnevne aktivnosti podesetnici, danasnji koraci, podsednik treninga, obroka..
+(PRO pretplata)Planiranje treninga sa sledecu nedelju.
+(PRO pretplata)Planiranje ishrane sa sledecu nedelju.
+(PRO pretplata)Je pracenje aktivnosti na nedeljnom nivou.
+
+(PREMIUM pretplata)Treninzi igledaju tako da trener snimi video i salje klijenttu za danasnji trening. 
+(PREMIUM pretplata)Obroci izgledaju tako da u zavisnosti sta treba klijentu, trener izracuna i preporuci obroke za taj dan.
+(PREMIUM pretplata)Je pracenje aktivnosti svakodnevno.
+
+
+
+video klipovi vezbi https://www.instagram.com/reels/DLYxUo5NGZ_/
