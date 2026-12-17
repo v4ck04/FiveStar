@@ -19,6 +19,8 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.fivestar.app.data.model.PlanType
 import com.fivestar.app.data.model.User
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.fivestar.app.ui.chat.ChatScreen
 import com.fivestar.app.ui.client.ClientRoutes
 import com.fivestar.app.ui.client.VideoPlayerScreen
 import com.fivestar.app.ui.common.GlassBottomBar
@@ -51,6 +53,15 @@ fun TrainerShell(trainer: User, onLogout: () -> Unit) {
                     onEditWorkout = { type -> nav.navigate("workout/$id/${type.name}") },
                     onEditMeals = { type -> nav.navigate("meals/$id/${type.name}") },
                     onPlayVideo = { nav.navigate(ClientRoutes.video(it)) },
+                    onOpenChat = { nav.navigate("chat/$id") },
+                )
+            }
+            composable("chat/{id}", listOf(navArgument("id") { type = NavType.StringType })) { e ->
+                val id = e.arguments?.getString("id").orEmpty()
+                val clientName = vm.clients.collectAsStateWithLifecycle().value.firstOrNull { it.uid == id }?.name ?: "Klijent"
+                ChatScreen(
+                    me = trainer, clientId = id, clientName = clientName, trainerId = trainer.uid,
+                    otherName = clientName, onBack = { nav.popBackStack() },
                 )
             }
             composable(

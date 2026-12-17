@@ -54,6 +54,27 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // Čet: samo klijent i NJEGOV trener mogu da čitaju i pišu
+    function inChat(clientId) {
+      return signedIn() && (request.auth.uid == clientId || isMyClient(clientId) || isAdmin());
+    }
+    match /chats/{clientId} {
+      allow read: if inChat(clientId)
+        || (isTrainer() && resource.data.trainerId == request.auth.uid);
+      allow write: if inChat(clientId);
+
+      match /messages/{messageId} {
+        allow read: if inChat(clientId);
+        // Poruka se šalje samo u svoje ime i ne može se menjati posle slanja
+        allow create: if inChat(clientId)
+          && request.resource.data.senderId == request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 1000;
+        allow update, delete: if isAdmin();
+      }
+    }
+
     match /workoutPlans/{id} {
       allow read: if signedIn() && (resource.data.clientId == request.auth.uid
         || isMyClient(resource.data.clientId) || isAdmin());

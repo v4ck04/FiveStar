@@ -53,6 +53,7 @@ class ClientViewModel(private val c: AppContainer, private val uid: String) : Vi
     val history: StateFlow<List<DailyActivity>> = c.activityRepository.observeHistory(uid).state(emptyList())
     val workoutPlans: StateFlow<List<WorkoutPlan>> = c.planRepository.observeWorkoutPlans(uid).state(emptyList())
     val mealPlans: StateFlow<List<MealPlan>> = c.planRepository.observeMealPlans(uid).state(emptyList())
+    val chat: StateFlow<com.fivestar.app.data.model.Chat?> = c.chatRepository.observeChat(uid).state(null)
 
     private val _steps = MutableStateFlow(0)
     val steps = _steps.asStateFlow()

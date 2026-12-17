@@ -12,6 +12,7 @@ import com.fivestar.app.ui.common.toUserMessage
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -25,6 +26,12 @@ class TrainerViewModel(private val c: AppContainer, private val trainer: User) :
     val clients: StateFlow<List<User>> = c.userRepository.observeClientsOf(trainer.uid)
         .catch { message = it.toUserMessage() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** Razgovori sa klijentima (ključ: clientId) – za oznaku nepročitanih poruka. */
+    val chats: StateFlow<Map<String, com.fivestar.app.data.model.Chat>> = c.chatRepository.observeChatsOfTrainer(trainer.uid)
+        .map { list -> list.associateBy { it.clientId } }
+        .catch { }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
     /** Prvi trener koji prihvati – dobija klijenta. */
     fun accept(request: ClientRequest) = viewModelScope.launch {

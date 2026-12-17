@@ -24,6 +24,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Circle
 import androidx.compose.material.icons.automirrored.outlined.DirectionsWalk
 import androidx.compose.material.icons.outlined.FitnessCenter
@@ -31,7 +32,10 @@ import androidx.compose.material.icons.outlined.HourglassTop
 import androidx.compose.material.icons.outlined.Restaurant
 import androidx.compose.material.icons.outlined.SportsGymnastics
 import androidx.compose.material.icons.outlined.WaterDrop
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -71,9 +75,12 @@ fun HomeScreen(
     onUpgrade: () -> Unit,
     onPlayVideo: (String) -> Unit,
     onOpenWorkouts: () -> Unit,
+    onOpenChat: () -> Unit,
 ) {
     val context = LocalContext.current
     val today by vm.today.collectAsStateWithLifecycle()
+    val chat by vm.chat.collectAsStateWithLifecycle()
+    val unread = chat?.isUnreadFor(user.uid) == true
     val sensorSteps by vm.steps.collectAsStateWithLifecycle()
     // Pretplata na planove da bi se podsetnici osvežili kada trener pošalje plan
     vm.workoutPlans.collectAsStateWithLifecycle().value
@@ -117,6 +124,12 @@ fun HomeScreen(
             Column(Modifier.weight(1f)) {
                 Text(greeting(), color = Muted)
                 Text(user.name.substringBefore(' '), style = MaterialTheme.typography.headlineLarge)
+            }
+            if (user.trainerId != null) {
+                BadgedBox(badge = { if (unread) Badge(containerColor = NeonLime) }) {
+                    IconButton(onOpenChat) { Icon(Icons.Outlined.ChatBubbleOutline, "Poruke treneru") }
+                }
+                Spacer(Modifier.width(4.dp))
             }
             PlanBadge(user.planEnum)
         }
@@ -248,16 +261,25 @@ fun HomeScreen(
         // Trener
         if (user.trainerName != null) {
             Spacer(Modifier.height(8.dp))
-            GlassCard(Modifier.fillMaxWidth()) {
+            GlassCard(Modifier.fillMaxWidth(), highlighted = unread, onClick = onOpenChat) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(44.dp).clip(CircleShape).background(Olive), contentAlignment = Alignment.Center) {
                         Text(user.trainerName.take(1), style = MaterialTheme.typography.titleLarge, color = Cream)
                     }
                     Spacer(Modifier.width(12.dp))
-                    Column {
+                    Column(Modifier.weight(1f)) {
                         Text("Tvoj personalni trener", color = Muted, style = MaterialTheme.typography.bodyMedium)
                         Text(user.trainerName, style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            when {
+                                unread -> "Nova poruka: ${chat?.lastMessage}"
+                                chat?.lastMessage.isNullOrBlank() -> "Pošalji poruku treneru"
+                                else -> chat!!.lastMessage
+                            },
+                            color = if (unread) NeonLime else Muted, style = MaterialTheme.typography.bodyMedium, maxLines = 1,
+                        )
                     }
+                    Icon(Icons.Outlined.ChatBubbleOutline, "Poruke", tint = NeonLime)
                 }
             }
         }

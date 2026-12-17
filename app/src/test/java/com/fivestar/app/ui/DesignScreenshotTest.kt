@@ -22,7 +22,9 @@ import com.fivestar.app.data.model.MuscleGroup
 import com.fivestar.app.data.model.SubscriptionPlan
 import com.fivestar.app.data.model.WorkoutDay
 import com.fivestar.app.data.model.Exercise
+import com.fivestar.app.data.model.ChatMessage
 import com.fivestar.app.ui.auth.WelcomeScreen
+import com.fivestar.app.ui.chat.ChatContent
 import com.fivestar.app.ui.client.DayCard
 import com.fivestar.app.ui.components.ActivityHeatmap
 import com.fivestar.app.ui.components.GlassCard
@@ -131,6 +133,20 @@ class DesignScreenshotTest {
                 Text("Izaberi paket", style = MaterialTheme.typography.headlineLarge)
                 SubscriptionPlan.entries.forEach { PlanOption(it, it == SubscriptionPlan.PREMIUM) {} }
             }
+        }
+    }
+
+    @Test
+    fun chat() = paparazzi.snapshot {
+        val now = System.currentTimeMillis()
+        val msgs = listOf(
+            ChatMessage("4", "t", "Marko", "Odlično! Sutra dodajemo još jednu seriju čučnjeva 💪", now - 60_000),
+            ChatMessage("3", "c", "Vladica", "Jesam, ali poslednja serija mi je bila teška.", now - 300_000),
+            ChatMessage("2", "t", "Marko", "Zdravo! Da li si odradio današnji trening?", now - 600_000),
+            ChatMessage("1", "c", "Vladica", "Hvala na planu za ovu nedelju!", now - 90_000_000),
+        )
+        FiveStarTheme {
+            ChatContent("c", true, "Marko Petrović", msgs, "Važi, vidimo se!", {}, {}, false, null, {})
         }
     }
 }

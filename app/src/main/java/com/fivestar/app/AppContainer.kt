@@ -3,6 +3,7 @@ package com.fivestar.app
 import android.content.Context
 import com.fivestar.app.data.repository.ActivityRepository
 import com.fivestar.app.data.repository.AuthRepository
+import com.fivestar.app.data.repository.ChatRepository
 import com.fivestar.app.data.repository.PlanRepository
 import com.fivestar.app.data.repository.RequestRepository
 import com.fivestar.app.data.repository.StorageRepository
@@ -27,5 +28,6 @@ class AppContainer(context: Context) {
     val planRepository = PlanRepository(db)
     val activityRepository = ActivityRepository(db)
     val storageRepository = StorageRepository(storage)
+    val chatRepository = ChatRepository(db)
     val stepCounter = StepCounter(context)
 }

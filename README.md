@@ -5,9 +5,9 @@ Klijent dobija personalnog trenera, planove treninga i ishrane i prati svoju dne
 
 Autor: **Vladica Rizić**
 
-| Uvodni ekran | Početna | Aktivnost (PREMIUM) | Trener: plan treninga | Paketi |
-|---|---|---|---|---|
-| ![](docs/screenshots/welcome.png) | ![](docs/screenshots/dashboardWidgets.png) | ![](docs/screenshots/premiumActivity.png) | ![](docs/screenshots/trainerMusclePicker.png) | ![](docs/screenshots/subscriptionPlans.png) |
+| Uvodni ekran | Početna | Aktivnost (PREMIUM) | Trener: plan treninga | Paketi | Čet |
+|---|---|---|---|---|---|
+| ![](docs/screenshots/welcome.png) | ![](docs/screenshots/dashboardWidgets.png) | ![](docs/screenshots/premiumActivity.png) | ![](docs/screenshots/trainerMusclePicker.png) | ![](docs/screenshots/subscriptionPlans.png) | ![](docs/screenshots/chat.png) |
 
 ## Funkcionalnosti
 
@@ -18,6 +18,7 @@ Autor: **Vladica Rizić**
 | Registracija / prijava, pop-up sa težinom, visinom i ciljem | ✔ | ✔ | ✔ |
 | Početna: koraci (senzor), voda, dnevni napredak, podsetnici | ✔ | ✔ | ✔ |
 | Personalni trener (prvi trener koji prihvati zahtev) | | ✔ | ✔ |
+| Čet sa personalnim trenerom | | ✔ | ✔ |
 | Plan treninga za sledeću nedelju | | ✔ | ✔ |
 | Plan ishrane za sledeću nedelju | | ✔ | ✔ |
 | Nedeljno praćenje aktivnosti (grafikon) | | ✔ | ✔ |
@@ -28,6 +29,9 @@ Autor: **Vladica Rizić**
 **Trener:** vidi otvorene zahteve → prihvata klijenta (Firestore transakcija garantuje da klijenta dobija samo prvi) →
 pravi nedeljne planove (izbor mišićnih grupa na figuri tela, biblioteka vežbi, link na video vežbe),
 za PREMIUM otprema video i koristi kalkulator (Mifflin-St Jeor) sa automatskim predlogom obroka; prati aktivnost klijenta.
+
+**Čet:** klijent i njegov trener razmenjuju poruke u realnom vremenu. Nepročitane poruke su označene
+(ikonica na početnoj strani klijenta, istaknuta kartica u trenerovoj listi klijenata).
 
 **Admin:** pregled svih korisnika i statistika, odobravanje trenera, promena uloga, blokiranje naloga.
 
@@ -45,7 +49,7 @@ app/src/main/java/com/fivestar/app/
     ├── theme/         ← boje (paleta #151C08 #4C621A #A4C639 #D8EB8A #F5F9DC), tipografija
     ├── components/    ← "glass" kartice, prsten koraka, flaša vode, grafikoni, heatmapa, figura tela
     ├── navigation/    ← Root: izbor ekrana prema ulozi korisnika
-    ├── auth/  onboarding/  client/  trainer/  admin/
+    ├── auth/  onboarding/  client/  trainer/  admin/  chat/
 firebase/              ← firestore.rules, storage.rules
 docs/                  ← plan aplikacije, referentne slike dizajna, snimci ekrana
 ```
@@ -61,6 +65,8 @@ users/{uid}/activity/{datum}     koraci, voda, workoutDone, mealsDone
 clientRequests/{clientId}        zahtev za trenera: status OPEN/ACCEPTED, trainerId
 workoutPlans/{id}                WEEKLY (7 dana) ili DAILY (1 dan + videoUrl)
 mealPlans/{id}                   WEEKLY ili DAILY, ciljne kalorije i makroi
+chats/{clientId}                 razgovor klijent–trener: poslednja poruka, vreme čitanja za obe strane
+chats/{clientId}/messages/{id}   senderId, senderName, text, createdAt
 ```
 
 ## Pokretanje (Android Studio)
@@ -77,7 +83,7 @@ mealPlans/{id}                   WEEKLY ili DAILY, ciljne kalorije i makroi
 4. **Prvi administrator:** registruj se u aplikaciji, pa u Firestore konzoli u `users/{tvoj uid}` promeni `role` u `ADMIN`.
    Treneri se registruju preko prekidača „Registrujem se kao trener“, a admin ih odobrava.
 
-Testovi: `./gradlew testDebugUnitTest` (kalkulator kalorija),
+Testovi: `./gradlew testDebugUnitTest` (kalkulator kalorija, nepročitane poruke),
 snimci ekrana: `./gradlew recordPaparazziDebug`.
 
 ## Slike

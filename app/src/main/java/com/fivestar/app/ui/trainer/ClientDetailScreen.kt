@@ -16,6 +16,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Calculate
+import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.RestaurantMenu
 import androidx.compose.material.icons.outlined.Videocam
 import androidx.compose.material3.Icon
@@ -73,6 +74,7 @@ fun ClientDetailScreen(
     onEditWorkout: (PlanType) -> Unit,
     onEditMeals: (PlanType) -> Unit,
     onPlayVideo: (String) -> Unit,
+    onOpenChat: () -> Unit,
 ) {
     val vm = appViewModel(key = "detail_$clientId") { ClientDetailViewModel(it, clientId) }
     val client by vm.client.collectAsStateWithLifecycle()
@@ -107,6 +109,16 @@ fun ClientDetailScreen(
                 "BMR ${calc.bmr} kcal • TDEE ${calc.tdee} kcal\nPreporuka: ${calc.targetCalories} kcal • P ${calc.proteinG}g • UH ${calc.carbsG}g • M ${calc.fatG}g",
                 color = Muted, style = MaterialTheme.typography.bodyMedium,
             )
+        }
+
+        Spacer(Modifier.height(10.dp))
+        GlassCard(Modifier.fillMaxWidth(), onClick = onOpenChat) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Outlined.ChatBubbleOutline, null, tint = NeonLime)
+                Spacer(Modifier.width(12.dp))
+                Text("Poruke sa klijentom", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                Text("→", color = NeonLime)
+            }
         }
 
         SectionTitle("Pošalji plan", Modifier.padding(top = 12.dp))

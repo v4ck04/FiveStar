@@ -96,22 +96,27 @@ private fun RequestCard(r: ClientRequest, onAccept: () -> Unit) {
 @Composable
 fun ClientsScreen(vm: TrainerViewModel, onOpen: (String) -> Unit) {
     val clients by vm.clients.collectAsStateWithLifecycle()
+    val chats by vm.chats.collectAsStateWithLifecycle()
     LazyColumn(Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 20.dp)) {
         item {
             Spacer(Modifier.height(12.dp))
             Text("Moji klijenti", style = MaterialTheme.typography.headlineLarge)
-            Text("${clients.size} aktivnih", color = Muted)
+            val unreadCount = clients.count { chats[it.uid]?.isUnreadFor(it.trainerId.orEmpty()) == true }
+            Text("${clients.size} aktivnih" + if (unreadCount > 0) " • $unreadCount nepročitanih poruka" else "", color = Muted)
             Spacer(Modifier.height(16.dp))
             if (clients.isEmpty()) EmptyState(Icons.Outlined.Groups, "Još nemaš klijenata", "Prihvati zahtev u kartici Zahtevi.")
         }
         items(clients, key = { it.uid }) { c ->
-            GlassCard(Modifier.fillMaxWidth().padding(bottom = 10.dp), onClick = { onOpen(c.uid) }) {
+            val chat = chats[c.uid]
+            val unread = chat?.isUnreadFor(c.trainerId.orEmpty()) == true
+            GlassCard(Modifier.fillMaxWidth().padding(bottom = 10.dp), highlighted = unread, onClick = { onOpen(c.uid) }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Avatar(c.name)
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text(c.name, style = MaterialTheme.typography.titleMedium)
                         Text("${c.goalText} • ${c.weightKg} kg", color = Muted, style = MaterialTheme.typography.bodyMedium)
+                        if (unread) Text("💬 ${chat?.lastMessage}", color = NeonLime, style = MaterialTheme.typography.bodyMedium, maxLines = 1)
                     }
                     PlanBadge(c.planEnum)
                 }

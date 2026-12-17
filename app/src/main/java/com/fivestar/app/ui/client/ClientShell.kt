@@ -24,6 +24,7 @@ import com.fivestar.app.data.model.User
 import com.fivestar.app.ui.common.GlassBottomBar
 import com.fivestar.app.ui.common.Tab
 import com.fivestar.app.ui.common.appViewModel
+import com.fivestar.app.ui.chat.ChatScreen
 import com.fivestar.app.ui.onboarding.OnboardingDialog
 import com.fivestar.app.ui.theme.Night
 
@@ -34,6 +35,7 @@ object ClientRoutes {
     const val ACTIVITY = "activity"
     const val PROFILE = "profile"
     const val SUBSCRIPTION = "subscription"
+    const val CHAT = "chat"
     const val VIDEO = "video?url={url}"
     fun video(url: String) = "video?url=${Uri.encode(url)}"
 }
@@ -65,14 +67,24 @@ fun ClientShell(user: User, onLogout: () -> Unit) {
     ) { padding ->
         NavHost(nav, startDestination = ClientRoutes.HOME, modifier = Modifier.padding(bottom = padding.calculateBottomPadding())) {
             composable(ClientRoutes.HOME) {
-                HomeScreen(user, vm, onUpgrade = goSubscription, onPlayVideo = playVideo, onOpenWorkouts = {
-                    nav.navigate(ClientRoutes.WORKOUTS)
-                })
+                HomeScreen(
+                    user, vm, onUpgrade = goSubscription, onPlayVideo = playVideo,
+                    onOpenWorkouts = { nav.navigate(ClientRoutes.WORKOUTS) },
+                    onOpenChat = { nav.navigate(ClientRoutes.CHAT) },
+                )
             }
             composable(ClientRoutes.WORKOUTS) { WorkoutsScreen(user, vm, goSubscription, playVideo) }
             composable(ClientRoutes.NUTRITION) { NutritionScreen(user, vm, goSubscription) }
             composable(ClientRoutes.ACTIVITY) { ActivityScreen(user, vm, goSubscription) }
             composable(ClientRoutes.PROFILE) { ProfileScreen(user, vm, goSubscription, onLogout) }
+            composable(ClientRoutes.CHAT) {
+                val trainerId = user.trainerId
+                if (trainerId == null) nav.popBackStack()
+                else ChatScreen(
+                    me = user, clientId = user.uid, clientName = user.name, trainerId = trainerId,
+                    otherName = user.trainerName ?: "Trener", onBack = { nav.popBackStack() },
+                )
+            }
             composable(ClientRoutes.SUBSCRIPTION) { SubscriptionScreen(user, vm, onBack = { nav.popBackStack() }) }
             composable(
                 ClientRoutes.VIDEO,
