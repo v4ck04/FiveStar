@@ -56,6 +56,25 @@ class DesignScreenshotTest {
     }
 
     @Test
+    fun trainerRatings() = paparazzi.snapshot {
+        val ratings = listOf(
+            com.fivestar.app.data.model.Rating("a", "Milica Đorđević", "t", 5, "Najbolji trener! Za dva meseca +2,5 kg mišića.", 1_765_000_000_000),
+            com.fivestar.app.data.model.Rating("b", "Stefan Nikolić", "t", 5, "Planovi ishrane su odlični i lako se prate.", 1_764_600_000_000),
+            com.fivestar.app.data.model.Rating("c", "Jovana R.", "t", 4, "Treninzi su teški, ali vredi.", 1_762_000_000_000),
+            com.fivestar.app.data.model.Rating("d", "Miloš K.", "t", 5, "", 1_760_000_000_000),
+        )
+        FiveStarTheme {
+            Column(Modifier.fillMaxSize().background(Night).padding(20.dp)) {
+                Text("Ocene klijenata", style = MaterialTheme.typography.titleLarge)
+                Spacer(Modifier.height(12.dp))
+                com.fivestar.app.ui.rating.RatingSummaryCard(com.fivestar.app.data.model.RatingSummary.from(ratings))
+                Spacer(Modifier.height(8.dp))
+                ratings.forEach { com.fivestar.app.ui.rating.ReviewItem(it) }
+            }
+        }
+    }
+
+    @Test
     fun welcome() = paparazzi.snapshot { FiveStarTheme { WelcomeScreen({}, {}) } }
 
     @Test

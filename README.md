@@ -5,9 +5,9 @@ Klijent dobija personalnog trenera, planove treninga i ishrane i prati svoju dne
 
 Autor: **Vladica Rizić**
 
-| Splash | Uvodni ekran | Početna | Aktivnost (PREMIUM) | Trener: plan treninga | Paketi | Čet | Težina |
-|---|---|---|---|---|---|---|---|
-| ![](docs/screenshots/splash.png) | ![](docs/screenshots/welcome.png) | ![](docs/screenshots/dashboardWidgets.png) | ![](docs/screenshots/premiumActivity.png) | ![](docs/screenshots/trainerMusclePicker.png) | ![](docs/screenshots/subscriptionPlans.png) | ![](docs/screenshots/chat.png) | ![](docs/screenshots/weight.png) |
+| Splash | Uvodni ekran | Početna | Aktivnost (PREMIUM) | Trener: plan treninga | Paketi | Čet | Težina | Ocene trenera |
+|---|---|---|---|---|---|---|---|---|
+| ![](docs/screenshots/splash.png) | ![](docs/screenshots/welcome.png) | ![](docs/screenshots/dashboardWidgets.png) | ![](docs/screenshots/premiumActivity.png) | ![](docs/screenshots/trainerMusclePicker.png) | ![](docs/screenshots/subscriptionPlans.png) | ![](docs/screenshots/chat.png) | ![](docs/screenshots/weight.png) | ![](docs/screenshots/trainerRatings.png) |
 
 ## Funkcionalnosti
 
@@ -20,6 +20,7 @@ Autor: **Vladica Rizić**
 | Grafikon težine (30 dana / 3 meseca / sve, trend nedeljno) | ✔ | ✔ | ✔ |
 | Personalni trener (prvi trener koji prihvati zahtev) | | ✔ | ✔ |
 | Čet sa personalnim trenerom | | ✔ | ✔ |
+| Ocena trenera (1–5 zvezdica + komentar) | | ✔ | ✔ |
 | Plan treninga za sledeću nedelju | | ✔ | ✔ |
 | Plan ishrane za sledeću nedelju | | ✔ | ✔ |
 | Nedeljno praćenje aktivnosti (grafikon) | | ✔ | ✔ |
@@ -37,6 +38,12 @@ za PREMIUM otprema video i koristi kalkulator (Mifflin-St Jeor) sa automatskim p
 **Čet:** klijent i njegov trener razmenjuju poruke u realnom vremenu. Nepročitane poruke su označene
 (ikonica na početnoj strani klijenta, istaknuta kartica u trenerovoj listi klijenata).
 
+**Ocena trenera:** klijent ocenjuje svog trenera sa 1–5 zvezdica i komentarom (jedna ocena po klijentu, može da se izmeni).
+Trener na profilu vidi prosek, raspodelu ocena i komentare; klijent vidi prosek na kartici trenera.
+
+**Demo režim:** dugme „Pogledaj demo (bez interneta)“ na početnom ekranu otvara aplikaciju kao klijent, trener ili admin
+sa izmišljenim podacima u memoriji – bez Firebase-a. Izlaz: „Odjavi se“. Korisno na prezentaciji ako zakaže mreža.
+
 **Admin:** pregled svih korisnika i statistika, odobravanje trenera, promena uloga, blokiranje naloga.
 
 **Podsetnici:** svakog jutra u 8h obaveštenje sa današnjim treningom (WorkManager).
@@ -47,18 +54,21 @@ za PREMIUM otprema video i koristi kalkulator (Mifflin-St Jeor) sa automatskim p
 app/src/main/java/com/fivestar/app/
 ├── FiveStarApp.kt, MainActivity.kt, AppContainer.kt   ← start aplikacije i "ručni" DI
 ├── data/model/        ← User, ClientRequest, WorkoutPlan, MealPlan, DailyActivity, enumi, biblioteka vežbi/obroka
-├── data/repository/   ← sav rad sa Firebase-om (Auth, Firestore, Storage)
+├── data/repository/   ← interfejsi repozitorijuma (Repositories.kt)
+│   └── firebase/      ← implementacija nad Firebase-om (Auth, Firestore, Storage)
+├── data/demo/         ← implementacija u memoriji za demo režim (DemoStore + demo repozitorijumi)
 ├── util/              ← NutritionCalculator, StepCounter, Reminders, DateUtils
 └── ui/
     ├── theme/         ← boje (paleta #151C08 #4C621A #A4C639 #D8EB8A #F5F9DC), tipografija
     ├── components/    ← "glass" kartice, prsten koraka, flaša vode, grafikoni, heatmapa, figura tela
     ├── navigation/    ← Root: izbor ekrana prema ulozi korisnika
-    ├── auth/  onboarding/  client/  trainer/  admin/  chat/
+    ├── auth/  onboarding/  client/  trainer/  admin/  chat/  rating/
 firebase/              ← firestore.rules, storage.rules
 docs/                  ← plan aplikacije, referentne slike dizajna, snimci ekrana
 ```
 
-Arhitektura: **MVVM** – Compose ekrani → ViewModel (StateFlow) → Repository → Firebase.
+Arhitektura: **MVVM** – Compose ekrani → ViewModel (StateFlow) → Repository (interfejs) → Firebase ili demo podaci.
+`AppContainer` odlučuje koja implementacija se koristi (`FirebaseContainer` / `DemoContainer`).
 Podaci se osvežavaju u realnom vremenu (Firestore snapshot listeneri → Kotlin Flow).
 
 ### Baza (Cloud Firestore)
@@ -71,6 +81,7 @@ workoutPlans/{id}                WEEKLY (7 dana) ili DAILY (1 dan + videoUrl)
 mealPlans/{id}                   WEEKLY ili DAILY, ciljne kalorije i makroi
 chats/{clientId}                 razgovor klijent–trener: poslednja poruka, vreme čitanja za obe strane
 chats/{clientId}/messages/{id}   senderId, senderName, text, createdAt
+ratings/{clientId}               ocena trenera: trainerId, stars (1–5), comment, createdAt
 ```
 
 ## Pokretanje (Android Studio)
@@ -87,7 +98,7 @@ chats/{clientId}/messages/{id}   senderId, senderName, text, createdAt
 4. **Prvi administrator:** registruj se u aplikaciji, pa u Firestore konzoli u `users/{tvoj uid}` promeni `role` u `ADMIN`.
    Treneri se registruju preko prekidača „Registrujem se kao trener“, a admin ih odobrava.
 
-Testovi: `./gradlew testDebugUnitTest` (kalkulator kalorija, nepročitane poruke, statistika težine),
+Testovi: `./gradlew testDebugUnitTest` (kalkulator kalorija, nepročitane poruke, statistika težine, ocene, demo režim),
 snimci ekrana: `./gradlew recordPaparazziDebug`.
 
 ## Slike

@@ -1,4 +1,6 @@
-package com.fivestar.app.data.repository
+package com.fivestar.app.data.repository.firebase
+
+import com.fivestar.app.data.repository.AuthRepository
 
 import com.fivestar.app.data.model.User
 import com.fivestar.app.data.model.UserRole
@@ -11,24 +13,24 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.tasks.await
 
 /** Registracija, prijava i odjava preko Firebase Authentication. */
-class AuthRepository(
+class FirebaseAuthRepository(
     private val auth: FirebaseAuth,
     private val db: FirebaseFirestore,
-) {
-    val currentUserId: String? get() = auth.currentUser?.uid
+) : AuthRepository {
+    override val currentUserId: String? get() = auth.currentUser?.uid
 
     /** Emituje uid prijavljenog korisnika ili null kada niko nije prijavljen. */
-    fun authState(): Flow<String?> = callbackFlow {
+    override fun authState(): Flow<String?> = callbackFlow {
         val listener = FirebaseAuth.AuthStateListener { trySend(it.currentUser?.uid) }
         auth.addAuthStateListener(listener)
         awaitClose { auth.removeAuthStateListener(listener) }
     }
 
-    suspend fun login(email: String, password: String) {
+    override suspend fun login(email: String, password: String) {
         auth.signInWithEmailAndPassword(email.trim(), password).await()
     }
 
-    suspend fun register(name: String, email: String, password: String, asTrainer: Boolean, bio: String) {
+    override suspend fun register(name: String, email: String, password: String, asTrainer: Boolean, bio: String) {
         val result = auth.createUserWithEmailAndPassword(email.trim(), password).await()
         val fbUser = result.user ?: error("Registracija nije uspela")
         fbUser.updateProfile(UserProfileChangeRequest.Builder().setDisplayName(name).build()).await()
@@ -43,12 +45,12 @@ class AuthRepository(
             onboardingDone = asTrainer,
             createdAt = System.currentTimeMillis(),
         )
-        db.collection(UserRepository.USERS).document(fbUser.uid).set(user).await()
+        db.collection(FirebaseUserRepository.USERS).document(fbUser.uid).set(user).await()
     }
 
-    suspend fun resetPassword(email: String) {
+    override suspend fun resetPassword(email: String) {
         auth.sendPasswordResetEmail(email.trim()).await()
     }
 
-    fun logout() = auth.signOut()
+    override fun logout() = auth.signOut()
 }

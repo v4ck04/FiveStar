@@ -74,6 +74,7 @@ object Reminders {
 class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
         val container = (applicationContext as com.fivestar.app.FiveStarApp).container
+        if (container.isDemo) return Result.success()
         val uid = container.authRepository.currentUserId ?: return Result.success()
         val summary = runCatching { container.planRepository.todaySummary(uid) }.getOrNull()
         Reminders.show(

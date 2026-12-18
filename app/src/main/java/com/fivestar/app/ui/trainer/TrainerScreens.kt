@@ -45,6 +45,7 @@ import com.fivestar.app.ui.components.GhostButton
 import com.fivestar.app.ui.components.GlassCard
 import com.fivestar.app.ui.components.PlanBadge
 import com.fivestar.app.ui.components.PrimaryButton
+import com.fivestar.app.ui.components.SectionTitle
 import com.fivestar.app.ui.theme.Cream
 import com.fivestar.app.ui.theme.Muted
 import com.fivestar.app.ui.theme.NeonLime
@@ -158,6 +159,8 @@ fun TrainerProfileScreen(trainer: User, vm: TrainerViewModel, onLogout: () -> Un
                     color = Muted,
                 )
             }
+            SectionTitle("Ocene klijenata", Modifier.padding(top = 12.dp))
+            com.fivestar.app.ui.rating.TrainerReviewsSection(trainer.uid)
             Spacer(Modifier.height(12.dp))
             FsTextField(bio, { bio = it }, "O meni / sertifikati", singleLine = false, minLines = 3)
             Spacer(Modifier.height(10.dp))

@@ -270,6 +270,11 @@ fun HomeScreen(
                     Column(Modifier.weight(1f)) {
                         Text("Tvoj personalni trener", color = Muted, style = MaterialTheme.typography.bodyMedium)
                         Text(user.trainerName, style = MaterialTheme.typography.titleMedium)
+                        user.trainerId?.let { tid ->
+                            val ratingVm = com.fivestar.app.ui.rating.ratingViewModel(tid)
+                            val summary by ratingVm.summary.collectAsStateWithLifecycle()
+                            com.fivestar.app.ui.rating.RatingInline(summary)
+                        }
                         Text(
                             when {
                                 unread -> "Nova poruka: ${chat?.lastMessage}"

@@ -1,4 +1,6 @@
-package com.fivestar.app.data.repository
+package com.fivestar.app.data.repository.firebase
+
+import com.fivestar.app.data.repository.UserRepository
 
 import com.fivestar.app.data.model.User
 import com.fivestar.app.data.model.UserRole
@@ -9,7 +11,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.tasks.await
 
-class UserRepository(private val db: FirebaseFirestore) {
+class FirebaseUserRepository(private val db: FirebaseFirestore) : UserRepository {
 
     companion object {
         const val USERS = "users"
@@ -18,7 +20,7 @@ class UserRepository(private val db: FirebaseFirestore) {
     private fun doc(uid: String) = db.collection(USERS).document(uid)
 
     /** Prati promene korisničkog dokumenta u realnom vremenu. */
-    fun observeUser(uid: String): Flow<User?> = callbackFlow {
+    override fun observeUser(uid: String): Flow<User?> = callbackFlow {
         val reg = doc(uid).addSnapshotListener { snap, err ->
             if (err != null) {
                 close(err); return@addSnapshotListener
@@ -28,14 +30,14 @@ class UserRepository(private val db: FirebaseFirestore) {
         awaitClose { reg.remove() }
     }
 
-    suspend fun getUser(uid: String): User? = doc(uid).get().await().toObject(User::class.java)
+    override suspend fun getUser(uid: String): User? = doc(uid).get().await().toObject(User::class.java)
 
-    suspend fun update(uid: String, fields: Map<String, Any?>) {
+    override suspend fun update(uid: String, fields: Map<String, Any?>) {
         doc(uid).set(fields, SetOptions.merge()).await()
     }
 
     /** Klijenti koje vodi određeni trener. */
-    fun observeClientsOf(trainerId: String): Flow<List<User>> = callbackFlow {
+    override fun observeClientsOf(trainerId: String): Flow<List<User>> = callbackFlow {
         val reg = db.collection(USERS).whereEqualTo("trainerId", trainerId)
             .addSnapshotListener { snap, err ->
                 if (err != null) {
@@ -47,7 +49,7 @@ class UserRepository(private val db: FirebaseFirestore) {
     }
 
     /** Svi korisnici – samo za admin panel. */
-    fun observeAll(): Flow<List<User>> = callbackFlow {
+    override fun observeAll(): Flow<List<User>> = callbackFlow {
         val reg = db.collection(USERS).addSnapshotListener { snap, err ->
             if (err != null) {
                 close(err); return@addSnapshotListener
@@ -57,8 +59,8 @@ class UserRepository(private val db: FirebaseFirestore) {
         awaitClose { reg.remove() }
     }
 
-    suspend fun setRole(uid: String, role: UserRole, approved: Boolean) =
+    override suspend fun setRole(uid: String, role: UserRole, approved: Boolean) =
         update(uid, mapOf("role" to role.name, "trainerApproved" to approved))
 
-    suspend fun setBlocked(uid: String, blocked: Boolean) = update(uid, mapOf("blocked" to blocked))
+    override suspend fun setBlocked(uid: String, blocked: Boolean) = update(uid, mapOf("blocked" to blocked))
 }

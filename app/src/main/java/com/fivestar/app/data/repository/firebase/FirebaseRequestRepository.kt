@@ -1,4 +1,6 @@
-package com.fivestar.app.data.repository
+package com.fivestar.app.data.repository.firebase
+
+import com.fivestar.app.data.repository.RequestRepository
 
 import com.fivestar.app.data.model.ClientRequest
 import com.fivestar.app.data.model.RequestStatus
@@ -14,13 +16,13 @@ import kotlinx.coroutines.tasks.await
  * Ključni deo: [accept] koristi Firestore TRANSAKCIJU, pa i ako dva trenera
  * kliknu "Prihvati" u isto vreme, klijenta dobija samo onaj koji je bio prvi.
  */
-class RequestRepository(private val db: FirebaseFirestore) {
+class FirebaseRequestRepository(private val db: FirebaseFirestore) : RequestRepository {
 
     companion object {
         const val REQUESTS = "clientRequests"
     }
 
-    suspend fun createOrUpdate(user: User) {
+    override suspend fun createOrUpdate(user: User) {
         val request = ClientRequest(
             clientId = user.uid,
             clientName = user.name,
@@ -38,7 +40,7 @@ class RequestRepository(private val db: FirebaseFirestore) {
         db.collection(REQUESTS).document(user.uid).set(request).await()
     }
 
-    fun observeOpen(): Flow<List<ClientRequest>> = callbackFlow {
+    override fun observeOpen(): Flow<List<ClientRequest>> = callbackFlow {
         val reg = db.collection(REQUESTS)
             .whereEqualTo("status", RequestStatus.OPEN.name)
             .addSnapshotListener { snap, err ->
@@ -51,9 +53,9 @@ class RequestRepository(private val db: FirebaseFirestore) {
     }
 
     /** @return true ako je trener uspešno preuzeo klijenta, false ako ga je neko već uzeo. */
-    suspend fun accept(clientId: String, trainer: User): Boolean {
+    override suspend fun accept(clientId: String, trainer: User): Boolean {
         val requestRef = db.collection(REQUESTS).document(clientId)
-        val userRef = db.collection(UserRepository.USERS).document(clientId)
+        val userRef = db.collection(FirebaseUserRepository.USERS).document(clientId)
         return db.runTransaction { tx ->
             val snap = tx.get(requestRef)
             if (snap.getString("status") != RequestStatus.OPEN.name) {

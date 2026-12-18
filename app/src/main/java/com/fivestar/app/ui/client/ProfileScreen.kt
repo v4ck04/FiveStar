@@ -83,6 +83,10 @@ fun ProfileScreen(user: User, vm: ClientViewModel, onSubscription: () -> Unit, o
             Info("Cilj koraka", "${user.stepGoal} dnevno")
             Info("Cilj vode", "${user.waterGoalMl} ml dnevno")
         }
+        if (user.trainerId != null) {
+            SectionTitle("Ocena trenera", Modifier.padding(top = 12.dp))
+            com.fivestar.app.ui.rating.ClientTrainerRatingSection(user)
+        }
         SectionTitle("Pretplata", Modifier.padding(top = 12.dp))
         GlassCard(Modifier.fillMaxWidth(), highlighted = true, onClick = onSubscription) {
             Row(verticalAlignment = Alignment.CenterVertically) {

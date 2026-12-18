@@ -1,4 +1,6 @@
-package com.fivestar.app.data.repository
+package com.fivestar.app.data.repository.firebase
+
+import com.fivestar.app.data.repository.PlanRepository
 
 import com.fivestar.app.data.model.MealPlan
 import com.fivestar.app.data.model.PlanType
@@ -11,14 +13,14 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.tasks.await
 
 /** Planovi treninga i ishrane koje trener šalje klijentu. */
-class PlanRepository(private val db: FirebaseFirestore) {
+class FirebasePlanRepository(private val db: FirebaseFirestore) : PlanRepository {
 
     companion object {
         const val WORKOUTS = "workoutPlans"
         const val MEALS = "mealPlans"
     }
 
-    fun observeWorkoutPlans(clientId: String): Flow<List<WorkoutPlan>> = callbackFlow {
+    override fun observeWorkoutPlans(clientId: String): Flow<List<WorkoutPlan>> = callbackFlow {
         val reg = db.collection(WORKOUTS).whereEqualTo("clientId", clientId)
             .addSnapshotListener { snap, err ->
                 if (err != null) {
@@ -29,7 +31,7 @@ class PlanRepository(private val db: FirebaseFirestore) {
         awaitClose { reg.remove() }
     }
 
-    fun observeMealPlans(clientId: String): Flow<List<MealPlan>> = callbackFlow {
+    override fun observeMealPlans(clientId: String): Flow<List<MealPlan>> = callbackFlow {
         val reg = db.collection(MEALS).whereEqualTo("clientId", clientId)
             .addSnapshotListener { snap, err ->
                 if (err != null) {
@@ -44,14 +46,14 @@ class PlanRepository(private val db: FirebaseFirestore) {
      * ID dokumenta je deterministički (klijent + tip + period), pa ponovno slanje
      * istog plana prepisuje stari umesto da pravi duplikat.
      */
-    suspend fun saveWorkoutPlan(plan: WorkoutPlan) {
+    override suspend fun saveWorkoutPlan(plan: WorkoutPlan) {
         val period = if (plan.type == PlanType.DAILY.name) plan.date else plan.weekStart
         val id = "${plan.clientId}_${plan.type}_$period"
         db.collection(WORKOUTS).document(id)
             .set(plan.copy(id = id, createdAt = System.currentTimeMillis())).await()
     }
 
-    suspend fun saveMealPlan(plan: MealPlan) {
+    override suspend fun saveMealPlan(plan: MealPlan) {
         val period = if (plan.type == PlanType.DAILY.name) plan.date else plan.weekStart
         val id = "${plan.clientId}_${plan.type}_$period"
         db.collection(MEALS).document(id)
@@ -59,7 +61,7 @@ class PlanRepository(private val db: FirebaseFirestore) {
     }
 
     /** Tekst za jutarnje obaveštenje. */
-    suspend fun todaySummary(clientId: String): String? {
+    override suspend fun todaySummary(clientId: String): String? {
         val today = DateUtils.todayKey()
         val week = DateUtils.currentWeekKey()
         val dow = DateUtils.todayDayOfWeek()

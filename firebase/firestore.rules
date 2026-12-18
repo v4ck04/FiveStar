@@ -54,6 +54,19 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // Ocene trenera: jedna po klijentu (ID = clientId). Klijent ocenjuje SAMO svog trenera,
+    // 1–5 zvezdica, komentar do 300 karaktera. Ocene su javne za prijavljene korisnike.
+    match /ratings/{clientId} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && request.auth.uid == clientId
+        && request.resource.data.clientId == clientId
+        && request.resource.data.trainerId == me().trainerId
+        && request.resource.data.stars is int
+        && request.resource.data.stars >= 1 && request.resource.data.stars <= 5
+        && request.resource.data.comment.size() <= 300;
+      allow delete: if isAdmin();
+    }
+
     // Čet: samo klijent i NJEGOV trener mogu da čitaju i pišu
     function inChat(clientId) {
       return signedIn() && (request.auth.uid == clientId || isMyClient(clientId) || isAdmin());

@@ -1,4 +1,6 @@
-package com.fivestar.app.data.repository
+package com.fivestar.app.data.repository.firebase
+
+import com.fivestar.app.data.repository.ChatRepository
 
 import com.fivestar.app.data.model.Chat
 import com.fivestar.app.data.model.ChatMessage
@@ -13,7 +15,7 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.tasks.await
 
 /** Čet između klijenta i njegovog personalnog trenera (poruke stižu u realnom vremenu). */
-class ChatRepository(private val db: FirebaseFirestore) {
+class FirebaseChatRepository(private val db: FirebaseFirestore) : ChatRepository {
 
     companion object {
         const val CHATS = "chats"
@@ -22,7 +24,7 @@ class ChatRepository(private val db: FirebaseFirestore) {
 
     private fun chatRef(clientId: String) = db.collection(CHATS).document(clientId)
 
-    fun observeMessages(clientId: String): Flow<List<ChatMessage>> = callbackFlow {
+    override fun observeMessages(clientId: String): Flow<List<ChatMessage>> = callbackFlow {
         val reg = chatRef(clientId).collection("messages")
             .orderBy("createdAt", Query.Direction.DESCENDING).limit(MAX_MESSAGES)
             .addSnapshotListener { snap, err ->
@@ -35,7 +37,7 @@ class ChatRepository(private val db: FirebaseFirestore) {
         awaitClose { reg.remove() }
     }
 
-    fun observeChat(clientId: String): Flow<Chat?> = callbackFlow {
+    override fun observeChat(clientId: String): Flow<Chat?> = callbackFlow {
         val reg = chatRef(clientId).addSnapshotListener { snap, _ ->
             trySend(snap?.toObject(Chat::class.java))
         }
@@ -43,7 +45,7 @@ class ChatRepository(private val db: FirebaseFirestore) {
     }
 
     /** Svi razgovori jednog trenera – za oznaku nepročitanih poruka u listi klijenata. */
-    fun observeChatsOfTrainer(trainerId: String): Flow<List<Chat>> = callbackFlow {
+    override fun observeChatsOfTrainer(trainerId: String): Flow<List<Chat>> = callbackFlow {
         val reg = db.collection(CHATS).whereEqualTo("trainerId", trainerId)
             .addSnapshotListener { snap, err ->
                 if (err != null) {
@@ -58,7 +60,7 @@ class ChatRepository(private val db: FirebaseFirestore) {
      * Poruka i "poslednja poruka" u zaglavlju razgovora upisuju se zajedno (batch),
      * pa lista razgovora nikad ne zaostaje za samim porukama.
      */
-    suspend fun send(clientId: String, clientName: String, trainerId: String, sender: User, text: String) {
+    override suspend fun send(clientId: String, clientName: String, trainerId: String, sender: User, text: String) {
         val now = System.currentTimeMillis()
         val msgRef = chatRef(clientId).collection("messages").document()
         val readField = if (sender.roleEnum == UserRole.TRAINER) "readByTrainerAt" else "readByClientAt"
@@ -76,7 +78,7 @@ class ChatRepository(private val db: FirebaseFirestore) {
             .commit().await()
     }
 
-    suspend fun markRead(clientId: String, trainerId: String, reader: User) {
+    override suspend fun markRead(clientId: String, trainerId: String, reader: User) {
         val field = if (reader.roleEnum == UserRole.TRAINER) "readByTrainerAt" else "readByClientAt"
         chatRef(clientId).set(
             mapOf("clientId" to clientId, "trainerId" to trainerId, field to System.currentTimeMillis()),

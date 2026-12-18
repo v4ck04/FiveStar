@@ -45,6 +45,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.fivestar.app.AppContainer
 import com.fivestar.app.R
+import com.fivestar.app.data.model.UserRole
 import com.fivestar.app.ui.common.appViewModel
 import com.fivestar.app.ui.common.toUserMessage
 import com.fivestar.app.ui.components.FsTextField
@@ -97,9 +98,14 @@ class AuthViewModel(private val c: AppContainer) : ViewModel() {
 @Composable
 fun AuthNavigation() {
     val nav = rememberNavController()
+    val app = androidx.compose.ui.platform.LocalContext.current.applicationContext as com.fivestar.app.FiveStarApp
     NavHost(nav, startDestination = "welcome") {
         composable("welcome") {
-            WelcomeScreen(onLogin = { nav.navigate("login") }, onRegister = { nav.navigate("register") })
+            WelcomeScreen(
+                onLogin = { nav.navigate("login") },
+                onRegister = { nav.navigate("register") },
+                onDemo = app::enterDemo,
+            )
         }
         composable("login") {
             LoginScreen(onBack = { nav.popBackStack() }, onRegister = {
@@ -115,7 +121,8 @@ fun AuthNavigation() {
 }
 
 @Composable
-fun WelcomeScreen(onLogin: () -> Unit, onRegister: () -> Unit) {
+fun WelcomeScreen(onLogin: () -> Unit, onRegister: () -> Unit, onDemo: (UserRole) -> Unit = {}) {
+    var demoPicker by rememberSaveable { mutableStateOf(false) }
     PhotoBackground(R.drawable.bg_highfive_bw) {
         Column(
             Modifier.fillMaxSize().navigationBarsPadding().padding(24.dp),
@@ -139,9 +146,44 @@ fun WelcomeScreen(onLogin: () -> Unit, onRegister: () -> Unit) {
             PrimaryButton("Započni", onRegister, Modifier.fillMaxWidth())
             Spacer(Modifier.height(12.dp))
             GhostButton("Već imam nalog", onLogin, Modifier.fillMaxWidth())
-            Spacer(Modifier.height(16.dp))
+            TextButton({ demoPicker = true }, Modifier.align(Alignment.CenterHorizontally)) {
+                Text("▶  Pogledaj demo (bez interneta)", color = NeonLime)
+            }
+            Spacer(Modifier.height(4.dp))
         }
     }
+    if (demoPicker) DemoRoleDialog(onDismiss = { demoPicker = false }, onPick = { demoPicker = false; onDemo(it) })
+}
+
+/** Izbor uloge za DEMO režim (izmišljeni podaci u memoriji, bez Firebase-a). */
+@Composable
+private fun DemoRoleDialog(onDismiss: () -> Unit, onPick: (UserRole) -> Unit) {
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = com.fivestar.app.ui.theme.DeepOlive,
+        title = { Text("Demo režim") },
+        text = {
+            Column {
+                Text(
+                    "Aplikacija radi sa izmišljenim podacima, bez interneta. Izmene se ne čuvaju. " +
+                        "Za izlaz iz demo režima klikni \"Odjavi se\".",
+                    color = Muted,
+                )
+                Spacer(Modifier.height(14.dp))
+                listOf(
+                    Triple(UserRole.CLIENT, "Klijent (PREMIUM)", "Marko – planovi, aktivnost, težina, čet"),
+                    Triple(UserRole.TRAINER, "Trener", "Jelena – zahtevi, klijenti, planovi, ocene"),
+                    Triple(UserRole.ADMIN, "Administrator", "Korisnici, odobravanje trenera, uloge"),
+                ).forEach { (role, title, sub) ->
+                    GlassCard(Modifier.fillMaxWidth().padding(vertical = 4.dp), onClick = { onPick(role) }) {
+                        Text(title, style = MaterialTheme.typography.titleMedium)
+                        Text(sub, color = Muted, style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onDismiss) { Text("Otkaži", color = Muted) } },
+    )
 }
 
 @Composable

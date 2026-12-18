@@ -14,14 +14,14 @@ import kotlinx.coroutines.flow.callbackFlow
  * Senzor vraća ukupan broj koraka od poslednjeg paljenja telefona,
  * zato pamtimo "početnu vrednost" za svaki dan i računamo razliku.
  */
-class StepCounter(private val context: Context) {
+open class StepCounter(private val context: Context) {
 
     private val prefs = context.getSharedPreferences("steps", Context.MODE_PRIVATE)
     private val sensorManager = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
 
-    val isAvailable: Boolean get() = sensorManager.getDefaultSensor(Sensor.TYPE_STEP_COUNTER) != null
+    open val isAvailable: Boolean get() = sensorManager.getDefaultSensor(Sensor.TYPE_STEP_COUNTER) != null
 
-    fun todaySteps(): Flow<Int> = callbackFlow {
+    open fun todaySteps(): Flow<Int> = callbackFlow {
         val sensor = sensorManager.getDefaultSensor(Sensor.TYPE_STEP_COUNTER)
         if (sensor == null) {
             close()
