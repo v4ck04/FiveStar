@@ -4,4 +4,12 @@
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@color/fs_black</item>
     </style>
+
+    <!-- Sistemski splash (androidx SplashScreen API): logo na tamnoj pozadini dok se aplikacija pali.
+         Radi isto na Androidu 8–15; posle njega se prikazuje animacija IntroSplash. -->
+    <style name="Theme.FiveStar.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/fs_deep_olive</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.FiveStar</item>
+    </style>
 </resources>

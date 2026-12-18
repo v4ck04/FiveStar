@@ -47,6 +47,15 @@ class DesignScreenshotTest {
     val paparazzi = Paparazzi(deviceConfig = DeviceConfig.PIXEL_6, theme = "android:Theme.Material.NoActionBar")
 
     @Test
+    fun splash() = paparazzi.snapshot {
+        FiveStarTheme {
+            androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalInspectionMode provides true) {
+                com.fivestar.app.ui.components.IntroSplash(onFinished = {})
+            }
+        }
+    }
+
+    @Test
     fun welcome() = paparazzi.snapshot { FiveStarTheme { WelcomeScreen({}, {}) } }
 
     @Test

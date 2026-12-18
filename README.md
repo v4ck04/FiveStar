@@ -7,7 +7,7 @@ Autor: **Vladica Rizić**
 
 | Uvodni ekran | Početna | Aktivnost (PREMIUM) | Trener: plan treninga | Paketi | Čet | Težina |
 |---|---|---|---|---|---|---|
-| ![](docs/screenshots/welcome.png) | ![](docs/screenshots/dashboardWidgets.png) | ![](docs/screenshots/premiumActivity.png) | ![](docs/screenshots/trainerMusclePicker.png) | ![](docs/screenshots/subscriptionPlans.png) | ![](docs/screenshots/chat.png) | ![](docs/screenshots/weight.png) |
+| ![](docs/screenshots/splash.png) | ![](docs/screenshots/welcome.png) | ![](docs/screenshots/dashboardWidgets.png) | ![](docs/screenshots/premiumActivity.png) | ![](docs/screenshots/trainerMusclePicker.png) | ![](docs/screenshots/subscriptionPlans.png) | ![](docs/screenshots/chat.png) | ![](docs/screenshots/weight.png) |
 
 ## Funkcionalnosti
 

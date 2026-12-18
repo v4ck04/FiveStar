@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -120,7 +121,7 @@ fun WelcomeScreen(onLogin: () -> Unit, onRegister: () -> Unit) {
             Modifier.fillMaxSize().navigationBarsPadding().padding(24.dp),
             verticalArrangement = Arrangement.Bottom,
         ) {
-            Text("★★★★★", color = NeonLime, style = MaterialTheme.typography.titleLarge)
+            com.fivestar.app.ui.components.FiveStarLogo(Modifier.size(72.dp))
             Spacer(Modifier.height(8.dp))
             Text(
                 buildAnnotatedString {

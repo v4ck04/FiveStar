@@ -1,4 +1,5 @@
 <resources>
     <color name="fs_black">#FF0B0F05</color>
     <color name="fs_lime">#FFA4C639</color>
+    <color name="fs_deep_olive">#FF151C08</color>
 </resources>
