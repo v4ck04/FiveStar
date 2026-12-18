@@ -9,6 +9,8 @@ Autor: **Vladica Rizić**
 |---|---|---|---|---|---|---|---|---|
 | ![](docs/screenshots/splash.png) | ![](docs/screenshots/welcome.png) | ![](docs/screenshots/dashboardWidgets.png) | ![](docs/screenshots/premiumActivity.png) | ![](docs/screenshots/trainerMusclePicker.png) | ![](docs/screenshots/subscriptionPlans.png) | ![](docs/screenshots/chat.png) | ![](docs/screenshots/weight.png) | ![](docs/screenshots/trainerRatings.png) |
 
+📄 **Dokumentacija za odbranu:** [docs/FiveStar_dokumentacija.pdf](docs/FiveStar_dokumentacija.pdf)
+
 ## Funkcionalnosti
 
 **Uloge:** klijent, personalni trener, administrator.
